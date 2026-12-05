@@ -80,7 +80,7 @@ final class AudioOutput implements AutoCloseable {
                     presentationNs = now;
                 }
             }
-            nextPoll = now + (hardwareClock ? 10000 : 100) * MS;
+            nextPoll = now + (hardwareClock ? 250 : 100) * MS;
         }
         if (presentationNs == 0) return now;
         long correspondingPts = originUs + presentedFrame * 1_000_000L / RATE;

@@ -570,7 +570,7 @@ public final class Receiver extends Activity {
                     link.startHandshake();
                     DataInputStream in = new DataInputStream(new BufferedInputStream(link.getInputStream(), 16384));
                     DataOutputStream out = new DataOutputStream(link.getOutputStream());
-                    String code = Lan.confirm(link, in, out, mask | 0x40 | (pcOnly ? 0x80 : 0));
+                    String code = Lan.confirm(link, in, out, mask | 0x20 | 0x40 | (pcOnly ? 0x80 : 0));
                     runOnUiThread(() -> {
                         if (active != this) return;
                         digits.setText(code.substring(0, 3) + " " + code.substring(3));
@@ -592,6 +592,10 @@ public final class Receiver extends Activity {
                     post("Approved. Windows is starting screen capture…");
                     link.setSoTimeout(90000);
                     reply = in.readUnsignedByte();
+                    if (reply == 6) {
+                        Lan.acknowledgeLinkCheck(in, out);
+                        reply = in.readUnsignedByte();
+                    }
                     if (reply == 3) throw new IOException(Lan.readFailure(in));
                     if (reply != 0 && reply != 5) throw new IOException("Unexpected video setup message from Windows.");
                     int mode = in.readUnsignedByte();

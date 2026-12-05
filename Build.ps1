@@ -60,7 +60,7 @@ if ($Target -ne 'Windows') {
     $sources = @(Get-ChildItem (Join-Path $android 'java') -Filter '*.java' -File -Recurse | ForEach-Object FullName)
 
     Run (Join-Path $tool.FullName 'aapt.exe') @('package', '-f', '-M', $manifest, '-I', $jar,
-        '-S', (Join-Path $android 'res'), '-F', $unsigned, '--version-code', '5', '--version-name', '0.6')
+        '-S', (Join-Path $android 'res'), '-F', $unsigned, '--version-code', '6', '--version-name', '0.7')
     Run (Join-Path $javaBin 'javac.exe') (@('--release', '8', '-classpath', $jar, '-d', $obj) + $sources)
     $classes = @(Get-ChildItem $obj -Filter '*.class' -File -Recurse | ForEach-Object FullName)
     $java = Join-Path $javaBin 'java.exe'

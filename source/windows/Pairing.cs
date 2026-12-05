@@ -11,6 +11,27 @@ internal static class Pairing
     internal const int StreamPort = 47821, DiscoveryPort = 47822;
     internal const int NonceSize = 16;
 
+    // Optional RLK2 capability 0x20. The ACK follows the last byte on the actual streaming socket.
+    internal static double MeasureMbps(Stream stream)
+    {
+        byte[] block = new byte[16 * 1024];
+        stream.WriteByte(6);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 6; i++) stream.Write(block);
+        stream.Flush();
+        if (stream.ReadByte() != 'B') throw new IOException("The TV did not finish checking the connection.");
+        return block.Length * 6 * 8 / Math.Max(1.0, clock.Elapsed.TotalMilliseconds) / 1000;
+    }
+
+    internal static Quality FitLink(Quality[] modes, int mask, ref int index, double mbps)
+    {
+        // Reserve capacity for audio, protocol overhead and short Wi-Fi slowdowns.
+        int budget = Math.Max(1, (int)((mbps - 0.25) * 0.65));
+        for (int i = index - 1; i >= 0 && modes[index].Mbps > budget; i--)
+            if ((mask & (1 << i)) != 0) index = i;
+        return modes[index] with { Mbps = Math.Min(budget, modes[index].Mbps) };
+    }
+
     internal static async Task Advertise(IPAddress host, CancellationToken stop)
     {
         using var udp = new UdpClient(DiscoveryPort);

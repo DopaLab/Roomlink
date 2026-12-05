@@ -490,9 +490,16 @@ internal sealed class HostWindow : Form
                     stream.Flush();
                     client.ReceiveTimeout = 70000;
                     if (stream.ReadByte() != 'O') continue;
+                    var selected = Qualities[match];
+                    if ((hello[4] & 0x20) != 0)
+                    {
+                        progress.Report("Checking the connection to your TV…");
+                        client.ReceiveTimeout = 12000;
+                        var rate = Pairing.MeasureMbps(stream);
+                        selected = Pairing.FitLink(Qualities, hello[4], ref match, rate);
+                    }
                     client.ReceiveTimeout = 0;
                     result.Report("");
-                    var selected = Qualities[match];
                     progress.Report($"Starting {selected.Height}p at {selected.Fps} fps.");
                     var tvAudio = options.TvAudio && (hello[4] & 0x80) == 0;
                     var pictureArea = (hello[4] & 0x40) != 0;

@@ -47,6 +47,8 @@ The optional first-run setup uses the signed x64 driver-only package from [Virtu
 
 ## If motion looks uneven
 
+With both apps on 0.7 or later, Roomlink sends a 96 KiB sample over the paired connection before capture. It uses the measured transfer time and your quality limits to choose a starting stream rate, reserving bandwidth for fluctuations. Reconnecting repeats the check. With PC speakers, sound plays locally before the TV finishes decoding and displaying the picture. For dialogue where that gap is noticeable, choose **TV speakers** so both tracks use the TV playback clock.
+
 Start at **720p / 30 fps** with PC speakers. If that is smooth, try **1080p / 30 fps** before trying 60 fps. To check whether Wi-Fi is limiting the stream, connect the PC to the router with Ethernet and repeat the same scene. On older TV hardware, select the 540p limit on the TV. The PC then encodes at the negotiated size.
 
 ## If a stream stops
@@ -69,7 +71,7 @@ The Windows host lives in `source/windows`. The Android receiver, MPEG-TS reader
 ```powershell
 $receiver = 'source/android/java/app/roomlink/receiver'
 New-Item -ItemType Directory -Force obj | Out-Null
-javac -d obj "$receiver/MpegTs.java" "$receiver/PlaybackTiming.java" tests/TransportTest.java
+javac -d obj "$receiver/MpegTs.java" "$receiver/PlaybackTiming.java" "$receiver/Lan.java" tests/TransportTest.java
 java -cp obj app.roomlink.receiver.TransportTest
 ```
 

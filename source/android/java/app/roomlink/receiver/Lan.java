@@ -137,6 +137,13 @@ final class Lan {
         return new String(bytes, StandardCharsets.UTF_8);
     }
 
+    static void acknowledgeLinkCheck(java.io.DataInputStream in, DataOutputStream out) throws IOException {
+        byte[] block = new byte[8192];
+        for (int i = 0; i < 12; i++) in.readFully(block);
+        out.writeByte('B');
+        out.flush();
+    }
+
     static void report(DataOutputStream out, String detail) throws IOException {
         if (detail == null) out.writeByte(0);
         else {

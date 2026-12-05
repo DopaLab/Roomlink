@@ -30,6 +30,13 @@ public final class TransportTest {
             } catch (EOFException expected) { }
             if (frames[0] != 200) throw new AssertionError("Lost frame with chunk " + chunk);
         }
+        byte[] sample = new byte[96 * 1024 + 1];
+        sample[sample.length - 1] = 5;
+        DataInputStream input = new DataInputStream(new ByteArrayInputStream(sample));
+        ByteArrayOutputStream ack = new ByteArrayOutputStream();
+        Lan.acknowledgeLinkCheck(input, new DataOutputStream(ack));
+        if (!Arrays.equals(ack.toByteArray(), new byte[] {'B'}) || input.readUnsignedByte() != 5)
+            throw new AssertionError("Link check consumed the stream setup header");
         PlaybackTiming timing = new PlaybackTiming();
         long now = 1000000000L;
         if (timing.videoOnly(now, 0, 30) != now ||

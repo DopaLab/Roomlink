@@ -14,7 +14,7 @@ internal sealed class Capture(string ffmpeg, SessionSettings settings)
 {
     private sealed record Encoder(string Label, string[] Options, bool Direct = false);
     private static readonly Encoder Direct = new("NVIDIA / DXGI", ["-c:v", "h264_nvenc", "-preset", "p1",
-        "-tune", "ull", "-zerolatency", "1", "-rc-lookahead", "0"], true);
+        "-tune", "ull", "-zerolatency", "1", "-delay", "0", "-rc-lookahead", "0"], true);
     private static readonly Encoder[] Encoders =
     [
         Direct with { Label = "NVIDIA", Direct = false },
